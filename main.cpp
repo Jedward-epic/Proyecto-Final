@@ -8,10 +8,10 @@
 Big Five
 - constructor                                       Done
 - destructor                                        Done
-- copy asssingment operrator                        Jonathan
-- copy construtor                                   Jonathan
-- move assigment operator                           Jedward
-- move assigment constructor                        Jedward
+- copy asssingment operrator                        Done
+- copy construtor                                   Done
+- move assigment operator                               Jedward
+- move assigment constructor                            Jedward
 
 struct Tarea:
 - string loquehayquehacer                           Done
@@ -22,14 +22,14 @@ struct Tarea:
 
 
 Funciones extras:
-- Find                                              Jonathan
-- Insert                                            Jedward
-- Delete                                            Jonathan
-- Crear vector o arreglo de atreas completadas      Jonathan
-- Prioridad                                         Jedward
-- Crear arreglos 2D o vector de vectores para       Jedward
+- Find                                              Done
+- Insert                                            Done
+- Delete                                                Jonathan
+- Crear vector o arreglo de atreas completadas          Jonathan
+- Prioridad                                         Done
+- Crear arreglos 2D o vector de vectores para           Jedward
 cada clase y poder sacar la nota
-- Sacar mensaje de archivo positivo                 Jonathan
+- Sacar mensaje de archivo positivo                     Jonathan
 
 variables globales:                                 Done
 
@@ -48,16 +48,30 @@ using namespace std;
 struct Tarea
 {
     string task ;
-    int difficultad;
+    int prioridad;
     char nota;
     int fecha;
 
-    Tarea(string _tarea, int _difficultad = 0, char _nota = '\0', int _fecha = 0)
+    Tarea(string _tarea, int _prioridad = 0, char _nota = '\0', int _fecha = 0)
     {
         task = _tarea; 
-        difficultad =_difficultad; 
+        prioridad = _prioridad; 
         nota =_nota;
         fecha = _fecha;
+    }
+
+    Tarea(const Tarea& other) : task(other.task), prioridad(other.prioridad), nota(other.nota), fecha(other.fecha) {}
+
+    Tarea& operator=(const Tarea& other) 
+    {
+        if (this != &other) 
+        {
+            task = other.task;
+            prioridad = other.prioridad;
+            nota = other.nota;
+            fecha = other.fecha;
+        }
+        return *this;
     }
 
     bool operator<(const Tarea& other) const 
@@ -107,15 +121,18 @@ class PriorityQueue
     // constructor
     PriorityQueue() 
     {
-        int cantidadInicial = 10;
-        array = new object[cantidadInicial];
+        array.resize(5);
         Conteo = 0;
     }
 
     // destructor
-    ~PriorityQueue()
+    ~PriorityQueue() = default;
+
+
+    PriorityQueue(const PriorityQueue& cpy)
     {
-        delete[] array;
+        Conteo = cpy.Conteo;
+        array = copy(cpy.array);
     }
 
     private :
@@ -123,7 +140,7 @@ class PriorityQueue
 
         int SizeDelArreglo;
         int Conteo;
-        vector<object> array;
+        vector <object> array;
         
         //Funciones
     
@@ -150,10 +167,9 @@ class PriorityQueue
         }
 
 
-
         bool contain(const object &x)
         {
-            for(int i = 0; i <= Conteo - 1; i++)  
+            for(int i = 1; i <= Conteo ; i++)  
             {
                 if (array[i] == x)
                 {
@@ -167,16 +183,18 @@ class PriorityQueue
         }
 
         // arreglar
-        Tarea find(const object &x,  const object* & arr, int size )
+        object find(const object &x)
         {
-            if (!contain(x, arr, size))
-            {return Tarea();}
-
-            for(int i = 0; i <=size - 1; i++)  
+            if (!contain(x))
             {
-                if (arr[i] == x)
+                return object();
+            }
+
+            for(int i = 1; i <= Conteo; i++)  
+            {
+                if (array[i] == x)
                 {
-                    return arr[i];
+                    return array[i];
                 }
                 
             }
@@ -184,12 +202,13 @@ class PriorityQueue
         }
 
         // copy function
-        object* copy (object * array,int size)
+        vector<object> copy (const vector<object>& oldarray)
         {
-            object* newarray = new object [size];
-            for (int i = 0; i < size ; i++)
+            vector <object> newarray;
+
+            for (int i = 0; i < Conteo ; i++)
             {
-                newarray [i] = array[i];
+                newarray.push_back(oldarray[i]);
             }
 
             return newarray;

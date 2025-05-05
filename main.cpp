@@ -10,8 +10,8 @@ Big Five
 - destructor                                        Done
 - copy asssingment operrator                        Done
 - copy construtor                                   Done
-- move assigment operator                               Jedward
-- move assigment constructor                            Jedward
+- move assigment operator                           Done
+- move assigment constructor                        Done
 
 struct Tarea:
 - string loquehayquehacer                           Done
@@ -134,6 +134,30 @@ class PriorityQueue
         Conteo = cpy.Conteo;
         array = copy(cpy.array);
     }
+
+    // Move Constructor
+    PriorityQueue(PriorityQueue&& other)
+    {
+        Conteo = other.Conteo;
+        array = std::move(other.array);
+        other.Conteo = 0;
+    }
+
+    // Move Assignment Operator
+    PriorityQueue& operator=(PriorityQueue&& other)
+{
+    if (this != &other)
+    {
+        Conteo = other.Conteo;
+        array = std::move(other.array);
+        other.Conteo = 0;
+    }
+    return *this;
+}
+
+
+    
+
 
     private :
 

@@ -2,6 +2,7 @@
 #include <iomanip>
 #include <string>
 #include <bits/stdc++.h>
+#include <vector>
 
 
 /*
@@ -52,6 +53,8 @@ struct Tarea
     char nota;
     int fecha;
 
+    Tarea() : task(""), prioridad(0), nota('\0'), fecha(0) {}
+    
     Tarea(string _tarea, int _prioridad = 0, char _nota = '\0', int _fecha = 0)
     {
         task = _tarea; 
@@ -112,7 +115,6 @@ struct Tarea
     }
 };
 
-
 template<typename object>
 class PriorityQueue 
 {
@@ -145,30 +147,17 @@ class PriorityQueue
 
     // Move Assignment Operator
     PriorityQueue& operator=(PriorityQueue&& other)
-{
-    if (this != &other)
     {
-        Conteo = other.Conteo;
-        array = std::move(other.array);
-        other.Conteo = 0;
+        if (this != &other)
+        {
+            Conteo = other.Conteo;
+            array = std::move(other.array);
+            other.Conteo = 0;
+        }
+        return *this;
     }
-    return *this;
-}
 
-
-    
-
-
-    private :
-
-
-        int SizeDelArreglo;
-        int Conteo;
-        vector <object> array;
-        
-        //Funciones
-    
-        void insert(const object &x) 
+    void insert(const object &x) 
         {
 
             if( Conteo == SizeDelArreglo - 1) 
@@ -225,6 +214,30 @@ class PriorityQueue
 
         }
 
+        // Check if empty
+        bool isEmpty() const {
+            return Conteo == 0;
+        }
+    
+        // View the top priority
+        const object& findMin() const {
+            return array[1]; // root of min-heap
+        }
+    
+
+    
+
+
+    private :
+
+
+        int SizeDelArreglo;
+        int Conteo;
+        vector <object> array;
+        
+        //Funciones
+    
+        
         // copy function
         vector<object> copy (const vector<object>& oldarray)
         {
@@ -242,10 +255,36 @@ class PriorityQueue
 
 };
 
+class CourseManager {
+    public:
+
+    void AddClass(const string& name) {
+        classes.push_back(name);
+    }
+
+    void AddTaskToClass(const string& className, const Tarea& task) {
+        for (auto& c: classes) {
+            if (c.name == className) {
+                c.task.insert(task);
+                return;
+            }
+        }
+    }
+
+    private:
+        struct ClassInfo {
+            string name;
+            PriorityQueue<Tarea> task;
+
+            ClassInfo(const string& class_name) : name(class_name), task() {}
+        };
+
+        vector<ClassInfo> classes;
+};
+
 
 int main()
 {
-
-    cout << "hola" << endl;
+    cout << "hola";
     return 0;
 }

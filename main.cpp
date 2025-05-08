@@ -1,50 +1,15 @@
+
+
+
 #include <iostream>
 #include <iomanip>
 #include <string>
 #include <bits/stdc++.h>
 #include <vector>
-
-
-/*
-Big Five
-- constructor                                       Done
-- destructor                                        Done
-- copy asssingment operrator                        Done
-- copy construtor                                   Done
-- move assigment operator                           Done
-- move assigment constructor                        Done
-
-struct Tarea:
-- string loquehayquehacer                           Done
-- int difficultad                                   Done
-- char nota                                         Done
-- int fecha                                         Done
-- bool tareaCompletada                              Done
-
-
-Funciones extras:
-- Find                                              Done
-- Insert                                            Done
-- Delete                                                Jonathan
-- Crear vector o arreglo de atreas completadas          Jonathan
-- Prioridad                                         Done
-- Crear arreglos 2D o vector de vectores para           Jedward
-cada clase y poder sacar la nota
-- Sacar mensaje de archivo positivo                     Jonathan
-
-variables globales:                                 Done
-
-- Vector                                            Done
-- el contador de elementos                          Done
-- size del arreglo                                  Done
-
-
-*/
+#include <fstream>
 
 //ACUERDATE QUE ES MIN HEAP 
 using namespace std;
-
-
 
 struct Tarea
 {
@@ -52,18 +17,20 @@ struct Tarea
     int prioridad;
     char nota;
     int fecha;
+    bool tareaCompletada;
 
-    Tarea() : task(""), prioridad(0), nota('\0'), fecha(0) {}
+    Tarea() : task(""), prioridad(0), nota('\0'), fecha(0), tareaCompletada(false) {}
     
-    Tarea(string _tarea, int _prioridad = 0, char _nota = '\0', int _fecha = 0)
+    Tarea(string _tarea, int _prioridad = 0, char _nota = '\0', int _fecha = 0, bool tarea_Completada = false)
     {
         task = _tarea; 
         prioridad = _prioridad; 
         nota =_nota;
         fecha = _fecha;
+        tareaCompletada = tarea_Completada;
     }
 
-    Tarea(const Tarea& other) : task(other.task), prioridad(other.prioridad), nota(other.nota), fecha(other.fecha) {}
+    Tarea(const Tarea& other) : task(other.task), prioridad(other.prioridad), nota(other.nota), fecha(other.fecha), tareaCompletada(other.tareaCompletada) {}
 
     Tarea& operator=(const Tarea& other) 
     {
@@ -73,14 +40,15 @@ struct Tarea
             prioridad = other.prioridad;
             nota = other.nota;
             fecha = other.fecha;
+            tareaCompletada = other.tareaCompletada;
         }
         return *this;
     }
 
     bool operator<(const Tarea& other) const 
     {
-        int accum = (10 - prioridad) + fecha;
-        int accum_other = (10 - other.prioridad) + other.fecha;
+        int accum = fecha + prioridad * 10 ;
+        int accum_other = other.fecha + other.prioridad * 10;
 
         if (accum > accum_other)
         {return true;} 
@@ -91,8 +59,8 @@ struct Tarea
 
     bool operator>(const Tarea& other) const 
     {
-        int accum = (10 - prioridad) + fecha;
-        int accum_other = (10 - other.prioridad) + other.fecha;
+        int accum = fecha + prioridad * 10 ;
+        int accum_other = other.fecha + other.prioridad * 10;
 
         if (accum < accum_other)
         {return true;}
@@ -103,13 +71,10 @@ struct Tarea
 
     bool operator==(const Tarea& other) const 
     {
-        int accum = (10 - prioridad) + fecha;
-        int accum_other = (10 - other.prioridad) + other.fecha;
-
-        if (accum == accum_other)
+        if(task == other.task)
         {return true;}
 
-        else
+        else 
         {return false;}
         
     }
@@ -120,55 +85,59 @@ class PriorityQueue
 {
     public:
 
-    // constructor
-    PriorityQueue() 
-    {
-        array.resize(5);
-        Conteo = 0;
-    }
+        // constructor
+        PriorityQueue() 
+        {
+            array.resize(5);
+            Conteo = 0;
+        }
 
-    // destructor
-    ~PriorityQueue() = default;
+        // destructor
+        ~PriorityQueue() = default;
 
 
-    PriorityQueue(const PriorityQueue& cpy)
-    {
-        Conteo = cpy.Conteo;
-        array = copy(cpy.array);
-    }
+        PriorityQueue(const PriorityQueue& cpy)
+        {
+            Conteo = cpy.Conteo;
+            array = copy(cpy.array);
+            SizeDelArreglo = cpy.SizeDelArreglo;
+        }
 
-    // Move Constructor
-    PriorityQueue(PriorityQueue&& other)
-    {
-        Conteo = other.Conteo;
-        array = std::move(other.array);
-        other.Conteo = 0;
-    }
-
-    // Move Assignment Operator
-    PriorityQueue& operator=(PriorityQueue&& other)
-    {
-        if (this != &other)
+        // Move Constructor
+        PriorityQueue(PriorityQueue&& other)
         {
             Conteo = other.Conteo;
             array = std::move(other.array);
             other.Conteo = 0;
+            SizeDelArreglo = other.SizeDelArreglo;
         }
-        return *this;
-    }
 
-    void insert(const object &x) 
+        // Move Assignment Operator
+        PriorityQueue& operator=(PriorityQueue&& other)
+        {
+            if (this != &other)
+            {
+                SizeDelArreglo = other.SizeDelArreglo;
+                Conteo = other.Conteo;
+                array = std::move(other.array);
+                other.Conteo = 0;
+            }
+            return *this;
+        }
+
+        void insert(const object &x) 
         {
 
             if( Conteo == SizeDelArreglo - 1) 
             {
                 array.resize(array.size() * 2);
+                SizeDelArreglo *= 2;
             }
-    
+
             // Percolate up
             int hole = ++Conteo;
             object copy = x;
-    
+
             array[0] = std::move(copy);
 
             for(; x < array[hole / 2]; hole /= 2) 
@@ -190,17 +159,17 @@ class PriorityQueue
                 }
                 
             }
-        
-            return false;
 
+            return false;
         }
 
-        // arreglar
+        // SOSPECHOSA LA FUNCION NO TENGO IDEA DE QUE VEVOLVER CUANDO NO LO ENCUENTRE
         object find(const object &x)
         {
-            if (!contain(x))
+            if (!contain(x)) // esta idea la saque de maps y sets
             {
-                return object();
+                cout << "No existe la tarea, favor insertarla" << endl;
+                insert(x);
             }
 
             for(int i = 1; i <= Conteo; i++)  
@@ -214,16 +183,69 @@ class PriorityQueue
 
         }
 
+        const object& findmin() const
+        {
+            if (isEmpty())
+            {
+                cout << "Is empty"<< endl;
+            }
+
+            return array[1];
+        }
+
         // Check if empty
-        bool isEmpty() const {
-            return Conteo == 0;
+        bool isEmpty() const 
+        {
+            if (Conteo == 0)
+            {return true;}
+            
+            else 
+            {return false;}
         }
-    
-        // View the top priority
-        const object& findMin() const {
-            return array[1]; // root of min-heap
+        
+        void deleteElement(const object &x) 
+        {
+            for (int i = 1; i <= Conteo; ++i) 
+            {
+                if (array[i] == x) {
+                    array[i] = std::move(array[Conteo--]);
+                    PercolateDown(i);
+                    return;
+                }
+            }
+            cout << "Tarea no encontrada." << endl;
         }
-    
+
+        void deleteMin( )
+        {
+            if( isEmpty( ) )
+            {
+                throw runtime_error("No hay mas elementos");
+            }
+
+            array[1] = std::move(array[Conteo--]);
+            PercolateDown( 1 );
+        }
+           
+        
+        void printQueue() const 
+        {
+            if (isEmpty()) 
+            {
+                cout << "La lista de tareas está vacía." << endl;
+                return;
+            }
+            cout << "Tareas pendientes (prioridad alta primero):" << endl;
+            PriorityQueue<object> tempQueue = *this; // Copia para no modificar la original
+            while (!tempQueue.isEmpty()) 
+            {
+                const auto& tarea = tempQueue.findMin();
+                cout << "- Tarea: " << tarea.task
+                        << ", Prioridad: " << tarea.prioridad
+                        << ", Fecha: " << tarea.fecha << endl;
+                tempQueue.deleteMin();
+            }
+        }
 
     
 
@@ -233,7 +255,7 @@ class PriorityQueue
 
         int SizeDelArreglo;
         int Conteo;
-        vector <object> array;
+        vector<object> array;
         
         //Funciones
     
@@ -249,6 +271,34 @@ class PriorityQueue
             }
 
             return newarray;
+        }
+
+        void PercolateDown(int hole) 
+        {
+            object tmp = std::move(array[hole]);
+            int child;
+
+            for(; hole * 2 <= Conteo; hole = child) 
+            {
+                child = hole * 2; 
+
+                if (child != Conteo && array[child + 1] < array[child])
+                {  
+                    ++child;
+                }
+            
+                if (array[child] < tmp)
+                {
+                    array[hole] = std::move(array[child]);
+                }
+
+                else
+                {
+                    break;
+                } 
+            } 
+
+            array[hole] = std::move(tmp);
         }
 
     

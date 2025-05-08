@@ -355,12 +355,54 @@ class CourseManager {
         }
         return allTasks;
     }
+
+    void TaskCompleted(const string& name, const string& task) {
+        for (auto c: classes) {
+            if(c.name == name) {
+                PriorityQueue<Tarea> temp;
+                bool flag = false;
+
+                while(c.task.isEmpty() == false) {
+                    Tarea current = c.task.findmin();
+                    c.task.deleteMin();
     
+                    if (!flag && current.task == task) {
+                        current.tareaCompletada = true;
+                        c.completedTask.push_back(current);
+                        flag = true;
+                    } else {
+                        temp.insert(current);
+                    }
+                }
+                
+                c.task = move(temp);
+
+                if (!flag) {
+                    cout << "Tarea no encontrada en la clase " << name << endl;
+                } else {
+                    cout << "Tarea '" << task << "' marcada como completada." << endl;
+                }
+
+                return;
+            }
+        }
+    cout << "Clase no encontrada: " << name << endl;
+    }
+
+    vector<string> GetNames() const {
+        vector<string> names;
+        for (const auto& c: classes) {
+            names.push_back(c.name);
+        }
+
+        return names;
+    }
 
     private:
         struct ClassInfo {
             string name;
             PriorityQueue<Tarea> task;
+            vector<Tarea> completedTask;
 
             ClassInfo(const string& class_name) : name(class_name), task() {}
         };
@@ -371,6 +413,38 @@ class CourseManager {
 
 int main()
 {
-    cout << "hola";
+    CourseManager cm;
+    string clase;
+    string task;
+    int prioridad;
+    char nota;
+    int fecha;
+
+    cout << "Cuales son sus clases? ('fin' para finalizar)" << endl;
+    while (cin >> clase && clase != "fin") {
+        cm.AddClass(clase);
+    }
+
+    for (const auto& className: cm.GetNames()) {
+        cout << "Añadiendo tareas para la clase: " << className << " ('fin' como tarea para finalizar)" << endl;
+        while (true) {
+            cout << "Nombre de la tarea: ";
+            cin >> task;
+            if (task == "fin") break;
+    
+            cout << "Prioridad: ";
+            cin >> prioridad;
+    
+            cout << "Nota: ";
+            cin >> nota;
+    
+            cout << "Fecha (YYYYMMDD): ";
+            cin >> fecha;
+    
+            Tarea nueva(task, prioridad, nota, fecha);
+            cm.AddTaskToClass(className, nueva);
+        }
+    }
+    
     return 0;
 }

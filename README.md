@@ -15,9 +15,6 @@ Ver tareas completadas (function)
 Organizacion por fecha y prioridad
 - Prioridad y cuanto falta por entregar (build heap/insert)
 
-Repeticion de tarea (no necesario)
-	- Saber si lo vas a tener todas las semanas o meses (duplicates can be ignored, probably?)
-
 Nota de las clases (por curso)
 	- Sacar el average (function)
 
@@ -41,4 +38,4 @@ function to display current academic progress (all course averages)
 function to display time left/notify about upcoming stuff based on priority
 function to calculate the priority
 user input for class details
-the percolate ups/downs (decrease/increase key???)
+

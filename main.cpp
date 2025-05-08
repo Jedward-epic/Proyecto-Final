@@ -227,7 +227,6 @@ class PriorityQueue
             PercolateDown( 1 );
         }
            
-        
         void printQueue() const 
         {
             if (isEmpty()) 
@@ -320,6 +319,43 @@ class CourseManager {
             }
         }
     }
+
+    void PriorityPerClass() const {
+        for (auto &c: classes) {
+            cout << "Clase: " << c.name << endl;
+            if(c.task.isEmpty() == false) {
+                const Tarea &top = c.task.findmin();
+                cout << "- Tarea: " << top.task << ", Prioridad: " << top.prioridad << ", Fecha: " << top.fecha << endl;   
+            }
+            else {
+                cout << "No hay tareas. " << endl;
+            }
+        }
+    }
+
+    void ShowGlobalTaskList() const {
+        vector<Tarea> allTasks = AllTasks();
+        sort(allTasks.begin(), allTasks.end()); 
+    
+        cout << "Global list of tasks by priority:" << endl;
+        for (const auto& t : allTasks) {
+            cout << "- " << t.task << " (Prioridad: " << t.prioridad << ", Fecha: " << t.fecha << ")\n";
+        }
+    }
+    
+    
+    vector<Tarea> AllTasks() const {
+        vector<Tarea> allTasks;
+        for (const auto& c : classes) {
+            PriorityQueue<Tarea> temp = c.task;
+            while (!temp.isEmpty()) {
+                allTasks.push_back(temp.findmin());
+                temp.deleteMin();
+            }
+        }
+        return allTasks;
+    }
+    
 
     private:
         struct ClassInfo {

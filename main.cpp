@@ -5,6 +5,7 @@
 #include <fstream>
 #include <set>
 #include <map>
+#include <cstdlib>
 
 //ACUERDATE QUE ES MIN HEAP 
 using namespace std;

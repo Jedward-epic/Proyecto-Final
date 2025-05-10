@@ -136,13 +136,20 @@ class PriorityQueue
 
         void insertar(map<string, set<Tarea>> clases)
         {
-        
             Tarea valornuevo;
             string clase;
 
+            cout << "¿Cuantas tareas desea agregar?: ";
+            int cantidad;
+            cin >> cantidad;
+            cin.ignore();
+
+            for (int i = 0; i < cantidad; ++i) {
+                cout << "\n--- Tarea #" << (i + 1) << " ---\n";
+
             cout << "\nInserte detalles de la tarea porfavor:\n " << endl;
 
-            cout << "¿Para qué clase es esta tarea?: ";
+            cout << "¿Para que clase es esta tarea?: ";
             getline(cin, clase);
 
             cout << "Diga el nombre de la tarea: ";
@@ -162,6 +169,7 @@ class PriorityQueue
 
             clases[clase].insert(valornuevo);
         }
+    }
 
         
         void insert(const object &x) 
@@ -264,12 +272,17 @@ class PriorityQueue
 
             return ordered;
         }
-
-    
-
+        
+        void mostrarMenu() {
+            cout << "\n========= MENU DE TAREAS =========" << endl;
+            cout << "1. Agregar tarea" << endl;
+            cout << "2. Mostrar tareas por clase" << endl;
+            cout << "3. Marcar tarea como completada" << endl;
+            cout << "4. Salir" << endl;
+            cout << "Seleccione una opcion: ";
+        }
 
     private :
-
 
         int SizeDelArreglo;
         int Conteo;
@@ -304,44 +317,56 @@ class PriorityQueue
             array[hole] = std::move(tmp);
         }
 
-    
-
 };
 
 int main()
 {
-    bool flag = true;
+    int opcion;
+    char find;
     int cant_Tareas;
 
     PriorityQueue<Tarea> pq;
     map<string, set<Tarea>> clases;
 
-    cout << "Cuantas tareas tienes pendiente?: ";
-    cin >> cant_Tareas;
-    cin.ignore();
+    do {
+        pq.mostrarMenu();
+        cin >> opcion;
+        cin.ignore();
 
-
-    for (int i = 0; i < cant_Tareas; i++)
-    {
-        pq.insertar(clases);
-    }
-
-    // while (flag)
-    // {
+        switch(opcion) {
+            case 1:
+                pq.insertar(clases);
+                break;
+            case 2:
+                pq.printQueueOrdenado();
+                break;
+            case 4:
+                cout << "Gracias por usar el sistema de tareas. ¡Hasta luego!" << endl;
+                break;
     
         vector<Tarea> tareasOrdenadas = pq.extractQueueOrdenado();
-
+        pq.printQueueOrdenado();
+        
+        
         Tarea buscar;
-        cout << "Ingresa el nombre de la tarea que quieres buscar: ";
-        getline(cin, buscar.task);
+        
+        cout << "Deseas buscar una tarea? (y/n)";
+        cin >> find;
+        
+        if (find == 'y') {
+            cout << "Ingresa el nombre de la tarea que quieres buscar: ";
+            getline(cin, buscar.task);
 
-        if (pq.contain(buscar)) 
-        {
-            cout << "La tarea está en la lista." << endl;
-        }
-        else
-        {
-            cout << "La tarea NO está en la lista." << endl;
+            if (pq.contain(buscar)) 
+                {
+                cout << "La tarea esta en la lista." << endl;
+                }
+            else
+                {
+                cout << "La tarea NO esta en la lista." << endl;
+                }
+
+            find = 'n';
         }
 
 
@@ -352,7 +377,9 @@ int main()
         // cout << "Nota estimada (A, B, C...): ";
         // cin >> valornuevo.nota;
         // cin.ignore();
-    // }
+        }
 
+    } while (opcion != 4);
+    
     return 0;
 }

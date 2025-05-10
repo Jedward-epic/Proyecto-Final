@@ -1,4 +1,3 @@
-
 #include <iostream>
 #include <iomanip>
 #include <string>
@@ -135,30 +134,33 @@ class PriorityQueue
             return *this;
         }
 
-        void insertar()
+        void insertar(map<string, set<Tarea>> clases)
         {
         
             Tarea valornuevo;
+            string clase;
 
             cout << "\nInserte detalles de la tarea porfavor:\n " << endl;
+
+            cout << "¿Para qué clase es esta tarea?: ";
+            getline(cin, clase);
 
             cout << "Diga el nombre de la tarea: ";
             getline(cin, valornuevo.task);
 
             cout << "Diga la dificultad de la Tarea: ";
             cin >> valornuevo.dificultad;
-
             cin.ignore();
 
             cout << "Diga cuantos dias faltan para la entrega de la tarea: ";
             cin >> valornuevo.fecha;
-
             cin.ignore();
 
-            valornuevo.prioridad = (valornuevo.fecha * 100) + valornuevo.prioridad;
+            valornuevo.prioridad = (valornuevo.fecha * 100) + valornuevo.dificultad;
 
             insert(valornuevo);
 
+            clases[clase].insert(valornuevo);
         }
 
         
@@ -308,37 +310,32 @@ class PriorityQueue
 
 int main()
 {
-
-    
+    bool flag = true;
+    int cant_Tareas;
 
     PriorityQueue<Tarea> pq;
+    map<string, set<Tarea>> clases;
 
-    cout << "hola favor entrar las tareas requeridas: " << endl;
-
-    cout << "Cuantas tareas tiene pendiente?: ";
-    int cant_Tareas;
+    cout << "Cuantas tareas tienes pendiente?: ";
     cin >> cant_Tareas;
-
-
     cin.ignore();
+
+
     for (int i = 0; i < cant_Tareas; i++)
     {
-        pq.insertar();
+        pq.insertar(clases);
     }
 
-    // while (true)
+    // while (flag)
     // {
     
         vector<Tarea> tareasOrdenadas = pq.extractQueueOrdenado();
-
-        cout << "Aqui estan las tareas en orden: " << endl;
-
 
         Tarea buscar;
         cout << "Ingresa el nombre de la tarea que quieres buscar: ";
         getline(cin, buscar.task);
 
-        if (pq.contain(buscar))
+        if (pq.contain(buscar)) 
         {
             cout << "La tarea está en la lista." << endl;
         }
@@ -355,8 +352,6 @@ int main()
         // cout << "Nota estimada (A, B, C...): ";
         // cin >> valornuevo.nota;
         // cin.ignore();
-
-        pq.printQueueOrdenado();
     // }
 
     return 0;

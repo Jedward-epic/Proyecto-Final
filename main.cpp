@@ -5,7 +5,6 @@
 #include <fstream>
 #include <set>
 #include <map>
-#include <stdlib.h>
 
 //ACUERDATE QUE ES MIN HEAP 
 using namespace std;
@@ -18,12 +17,13 @@ struct Tarea
     int fecha;
     bool tareaCompletada;
     int prioridad;
+    string clase;
     
     
-    Tarea(string _tarea = "", int _dificultad = 0, char _nota = '\0', int _fecha = 0, bool tarea_Completada = false, int _prioridad = 0)
-    : task(_tarea), dificultad(_dificultad), nota(_nota), fecha(_fecha), tareaCompletada(tarea_Completada), prioridad(_prioridad) {}
+    Tarea(string _tarea = "", int _dificultad = 0, char _nota = '\0', int _fecha = 0, bool tarea_Completada = false, int _prioridad = 0, string _clase = "")
+    : task(_tarea), dificultad(_dificultad), nota(_nota), fecha(_fecha), tareaCompletada(tarea_Completada), prioridad(_prioridad), clase(_clase) {}
 
-    Tarea(const Tarea& other) : task(other.task), prioridad(other.prioridad), nota(other.nota), fecha(other.fecha), tareaCompletada(other.tareaCompletada), dificultad(other.dificultad) {}
+    Tarea(const Tarea& other) : task(other.task), prioridad(other.prioridad), nota(other.nota), fecha(other.fecha), tareaCompletada(other.tareaCompletada), dificultad(other.dificultad), clase(other.clase) {}
 
     Tarea& operator=(const Tarea& other) 
     {
@@ -35,13 +35,14 @@ struct Tarea
             tareaCompletada = other.tareaCompletada;
             dificultad = other.dificultad;
             prioridad = other.prioridad;
+            clase = other.clase;
         }
         return *this;
     }
 
     bool operator==(const Tarea& other) const 
     {
-        if(task == other.task)
+        if(task == other.task && clase == other.clase)
         {return true;}
 
         else 
@@ -51,8 +52,7 @@ struct Tarea
 
     friend ostream& operator<<(ostream& out, const Tarea& t)
     {
-        out << "Tarea: " << t.task << "\nDificultad: " << t.dificultad << "\nNota: " << t.nota << "\nFecha: " << t.fecha
-            << "\nCompletada: " << (t.tareaCompletada ? "Sí" : "No") << "\nPrioridad: " << t.prioridad << "\n";
+        out << "Clase: " << t.clase << "\nTarea: " << t.task << "\nDificultad: " << t.dificultad << "\nNota: " << t.nota << "\nFecha: " << t.fecha << "\nCompletada: " << (t.tareaCompletada ? "Sí" : "No") << "\nPrioridad: " << t.prioridad << "\n";
         return out;
     }
 
@@ -131,7 +131,7 @@ class PriorityQueue
             cout << "\nInserte detalles de la tarea porfavor:\n " << endl;
 
             cout << "¿Para que clase es esta tarea?: ";
-            getline(cin, clase);
+            getline(cin, valornuevo.clase);
 
             cout << "Diga el nombre de la tarea: ";
             getline(cin, valornuevo.task);
@@ -258,8 +258,9 @@ class PriorityQueue
             cout << "\n========= MENU DE TAREAS =========" << endl;
             cout << "1. Agregar tarea" << endl;
             cout << "2. Mostrar tareas por clase" << endl;
-            cout << "3. Marcar tarea como completada" << endl;
-            cout << "4. Salir" << endl;
+            cout << "3. Verificar si existe una tarea" << endl;
+            cout << "4. Marcar tarea como completada" << endl;
+            cout << "5. Salir" << endl;
             cout << "Seleccione una opcion: ";
         }
 
@@ -300,16 +301,12 @@ class PriorityQueue
 
 };
 
-void clear()
-{
-    system("clear");
-}
-
 int main()
 {
     int opcion;
     char find;
     int cant_Tareas;
+    Tarea buscar;
 
     PriorityQueue<Tarea> pq;
     map<string, set<Tarea>> clases;
@@ -326,35 +323,26 @@ int main()
             case 2:
                 pq.printQueueOrdenado();
                 break;
-            case 4:
+            case 3:
+                cout << "Ingresa el nombre de la tarea que quieres buscar: ";
+                getline(cin, buscar.task);
+
+                cout << "Ingresa el nombre de la clase de la tarea: ";
+                getline(cin, buscar.clase);
+
+                if (pq.contain(buscar)) {
+                    cout << "La tarea esta en la lista." << endl;
+                    }
+                else {
+                    cout << "La tarea NO esta en la lista." << endl;
+                    }
+                break;
+            case 5:
                 cout << "Gracias por usar el sistema de tareas. ¡Hasta luego!" << endl;
                 break;
     
-        vector<Tarea> tareasOrdenadas = pq.extractQueueOrdenado();
-        pq.printQueueOrdenado();
         
         
-        Tarea buscar;
-        
-        cout << "Deseas buscar una tarea? (y/n)";
-        cin >> find;
-        
-        if (find == 'y') {
-            cout << "Ingresa el nombre de la tarea que quieres buscar: ";
-            getline(cin, buscar.task);
-
-            if (pq.contain(buscar)) 
-                {
-                cout << "La tarea esta en la lista." << endl;
-                }
-            else
-                {
-                cout << "La tarea NO esta en la lista." << endl;
-                }
-
-            find = 'n';
-        }
-
 
         // cout << "¿La tarea está completada? (1 = Sí, 0 = No): ";
         // cin >> valornuevo.tareaCompletada;
@@ -365,7 +353,7 @@ int main()
         // cin.ignore();
         }
 
-    } while (opcion != 4);
+    } while (opcion != 5);
     
     return 0;
 }

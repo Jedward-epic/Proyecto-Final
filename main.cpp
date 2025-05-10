@@ -5,7 +5,7 @@
 #include <fstream>
 #include <set>
 #include <map>
-#include <cstdlib>
+#include <stdlib.h>
 
 //ACUERDATE QUE ES MIN HEAP 
 using namespace std;
@@ -55,26 +55,6 @@ struct Tarea
             << "\nCompletada: " << (t.tareaCompletada ? "Sí" : "No") << "\nPrioridad: " << t.prioridad << "\n";
         return out;
     }
-    
-    // bool operator<(const Tarea& other) const 
-    // {
-    //     if (fecha == fecha.other)
-    //     { 
-    //         return dificultad < other.dificultad;
-    //     }
-
-    //     return (fecha < other.fecha);
-    // }
-
-    // bool operator>(const Tarea& other) const 
-    // {
-    //     if (fecha == fecha.other)
-    //     { 
-    //         return dificultad > other.dificultad;
-    //     }
-
-    //     return (fecha > other.fecha);
-    // }
 
     bool operator<(const Tarea& other) const 
     {
@@ -319,6 +299,11 @@ class PriorityQueue
         }
 
 };
+
+void clear()
+{
+    system("clear");
+}
 
 int main()
 {

@@ -59,12 +59,16 @@ struct Tarea
 
     bool operator<(const Tarea& other) const 
     {
-        return (prioridad < other.prioridad);
+        if (clase != other.clase) 
+        {return clase < other.clase;}
+        return task < other.task;
     }
 
     bool operator>(const Tarea& other) const 
     {
-        return (prioridad > other.prioridad);
+        if (clase != other.clase) 
+        {return clase > other.clase;}
+        return task > other.task;
     }
 
 };
@@ -152,7 +156,6 @@ class PriorityQueue
             insert(valornuevo);
 
             clases[valornuevo.clase].insert(valornuevo);
-            //cursos[nombreclase].insert(valornuevo);
             }
         }
 
@@ -172,7 +175,7 @@ class PriorityQueue
 
             array[0] = std::move(copy);
 
-            for(; x < array[hole / 2]; hole /= 2) 
+            for(; x.prioridad < array[hole / 2].prioridad; hole /= 2) 
             {
                 array[hole] = std::move(array[hole / 2]);
             }
@@ -345,12 +348,12 @@ class PriorityQueue
             {
                 child = hole * 2; 
 
-                if (child != Conteo && array[child + 1] < array[child])
+                if (child != Conteo && array[child + 1].prioridad < array[child].prioridad)
                 {  
                     ++child;
                 }
             
-                if (array[child] < tmp)
+                if (array[child].prioridad < tmp.prioridad)
                 {
                     array[hole] = std::move(array[child]);
                 }

@@ -164,6 +164,7 @@ class PriorityQueue
                 cout << "Quieres entrar comentarios? (1.Si / 0.=No): ";
                 cin >> decisioncomentarios;
                 cin.ignore();
+                
 
                 if(decisioncomentarios)
                 {

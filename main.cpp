@@ -152,7 +152,7 @@ class PriorityQueue
             insert(valornuevo);
 
             clases[valornuevo.clase].insert(valornuevo);
-            cursos[nombreclase].insert(valornuevo);
+            //cursos[nombreclase].insert(valornuevo);
             }
         }
 
@@ -271,21 +271,24 @@ class PriorityQueue
 
         void editarTarea(map<string, set<Tarea>>& tareasporclases, const string& nombreTarea, const string &nombreClase)
         {
-            if (tareasporclases.find(nombreClase) == tareasporclases.end())
+            auto itr = tareasporclases.find(nombreClase);
+            if (itr == tareasporclases.end())
             {
                 cout << "No existe la clase" << endl;
                 return;
             }
 
-            set<Tarea>& tarea = tareasporclases[nombreClase];
+            set<Tarea>& clase = itr -> second;
+            
             
             Tarea buscada;
             buscada.task = nombreTarea;
             buscada.clase = nombreClase;
 
-            auto it = tarea.find(buscada);
+    
+            auto it = clase.find(buscada);
 
-            if (it == tarea.end()) 
+            if (it == clase.end()) 
             {
                 cout << "No existe la tarea '" << nombreTarea << "' en la clase '" << nombreClase << "'.\n";
                 
@@ -294,7 +297,7 @@ class PriorityQueue
 
             Tarea copia = *it;
 
-            tarea.erase(it);
+            clase.erase(it);
             deleteElement(copia);
 
             // Editar campos
@@ -320,7 +323,7 @@ class PriorityQueue
             copia.prioridad = copia.fecha * 100 + copia.dificultad;
 
             // Insertar la tarea editada de nuevo
-            tarea.insert(copia);
+            clase.insert(copia);
             insert(copia);
 
             cout << "Tarea actualizada correctamente.\n";
@@ -332,7 +335,6 @@ class PriorityQueue
         int SizeDelArreglo;
         int Conteo;
         vector<object> array;
-        map<string,set<Tarea>> cursos;
 
         void PercolateDown(int hole) 
         {

@@ -175,7 +175,7 @@ class PriorityQueue
                 cin.ignore();
 
         
-                if(decisioncomentarios)
+                if(decisioncomentarios == 1)
                 {
                     string comentariosnuevos;
                     getline(cin,comentariosnuevos);
@@ -191,8 +191,8 @@ class PriorityQueue
                 insert(valornuevo);
 
                 clases[valornuevo.clase].insert(valornuevo);
-                cin.ignore();
                 
+                cin.ignore();
             }
         }
 
@@ -427,7 +427,7 @@ class PriorityQueue
             cin.ignore();
 
             int valornotanuevo;
-            if(agregarnota)
+            if(agregarnota == 1)
             {
                 cout << "\nQue nota sacaste?: ";
                 cin >> valornotanuevo;
@@ -568,12 +568,12 @@ int main()
         cin.ignore();
         clear();
 
-        while(opcion >= 7 || opcion < 0)
-        {
-            cout << "Entre un numero del 1 a 6: ";
-            cin >> opcion;
-            cin.ignore();
-        }
+        // while(opcion != 7)
+        // {
+        //     cout << "Entre un numero del 1 a 6: ";
+        //     cin >> opcion;
+        //     cin.ignore();
+        // }
 
         string nombreTareaEditar;
         string nombreClaseEditar;

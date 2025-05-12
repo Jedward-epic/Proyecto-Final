@@ -14,18 +14,20 @@ struct Tarea
 {
     string task;
     int dificultad;
-    char nota;
+    int nota;
+    int nota_Completa;
     int fecha;
     bool tareaCompletada;
     int prioridad;
     string clase;
     string comentarios;
-    
-    
-    Tarea(string _tarea = "", int _dificultad = 0, char _nota = '\0', int _fecha = 0, bool tarea_Completada = false, int _prioridad = 0, string _clase = "", string comentarios = "")
-    : task(_tarea), dificultad(_dificultad), nota(_nota), fecha(_fecha), tareaCompletada(tarea_Completada), prioridad(_prioridad), clase(_clase), comentarios(comentarios){}
 
-    Tarea(const Tarea& other) : task(other.task), prioridad(other.prioridad), nota(other.nota), fecha(other.fecha), tareaCompletada(other.tareaCompletada), dificultad(other.dificultad), clase(other.clase), comentarios(other.comentarios) {}
+    
+    
+    Tarea(string _tarea = "", int _dificultad = 0, int _nota = 0, int _fecha = 0, bool tarea_Completada = false, int _prioridad = 0, string _clase = "", string comentarios = "", int nota_Completa = 0)
+    : task(_tarea), dificultad(_dificultad), nota(_nota), fecha(_fecha), tareaCompletada(tarea_Completada), prioridad(_prioridad), clase(_clase), comentarios(comentarios), nota_Completa(nota_Completa){}
+
+    Tarea(const Tarea& other) : task(other.task), prioridad(other.prioridad), nota(other.nota), fecha(other.fecha), tareaCompletada(other.tareaCompletada), dificultad(other.dificultad), clase(other.clase), comentarios(other.comentarios), nota_Completa(other.nota_Completa) {}
 
     Tarea& operator=(const Tarea& other) 
     {
@@ -39,6 +41,7 @@ struct Tarea
             prioridad = other.prioridad;
             clase = other.clase;
             comentarios = other.comentarios;
+            nota_Completa = other.nota_Completa;
         }
         return *this;
     }
@@ -55,7 +58,7 @@ struct Tarea
 
     friend ostream& operator<<(ostream& out, const Tarea& t)
     {
-        out << "Clase: " << t.clase << "\nTarea: " << t.task << "\nDificultad: " << t.dificultad << "\nNota: " << t.nota << "\nFecha: " << t.fecha << "\nCompletada: " << (t.tareaCompletada ? "Sí" : "No") << "\nPrioridad: " << t.prioridad << "\n" << t.comentarios << "\n";
+        out << "Clase: " << t.clase << "\nTarea: " << t.task << "\nNota: " << t.nota  << "\nCompletada: " << (t.tareaCompletada ? "Sí" : "No") << "\n" << t.comentarios << "\n";
         return out;
     }
 
@@ -152,7 +155,7 @@ class PriorityQueue
                 cout << "Diga el nombre de la tarea: ";
                 getline(cin, valornuevo.task);
 
-                cout << "Diga la dificultad de la Tarea: ";
+                cout << "Diga la dificultad de la Tarea: (1 - 10) ";
                 cin >> valornuevo.dificultad;
                 cin.ignore();
 
@@ -160,15 +163,25 @@ class PriorityQueue
                 cin >> valornuevo.fecha;
                 cin.ignore();
 
+                cout << "Entra cuantos puntos cuesta la tarea? : pts ";
+                cin >> valornuevo.nota_Completa;
+                cin.ignore();
+
                 int decisioncomentarios;
-                cout << "Quieres entrar comentarios? (1.Si / 0.=No): ";
+                cout << "Quieres entrar comentarios? (1.Si / 0.No): ";
                 cin >> decisioncomentarios;
                 cin.ignore();
-                
 
+        
                 if(decisioncomentarios)
                 {
-                    getline(cin, valornuevo.comentarios);
+                    string comentariosnuevos;
+                    getline(cin,comentariosnuevos);
+                    valornuevo.comentarios = comentariosnuevos;
+                }
+                else
+                {
+                    valornuevo.comentarios = "";
                 }
 
                 valornuevo.prioridad = (valornuevo.fecha * 100) + valornuevo.dificultad;
@@ -176,6 +189,8 @@ class PriorityQueue
                 insert(valornuevo);
 
                 clases[valornuevo.clase].insert(valornuevo);
+                cin.ignore();
+                
             }
         }
 
@@ -285,11 +300,12 @@ class PriorityQueue
         void mostrarMenu() {
             cout << "\n========= MENU DE TAREAS =========" << endl;
             cout << "1. Agregar tarea: " << endl;
-            cout << "2. Mostrar tareas por clase: " << endl;
+            cout << "2. Mostrar tareas por prioridad: " << endl;
             cout << "3. Verificar si existe una tarea: " << endl;
             cout << "4. Mostrar average de por clase: (asigna automaticamente 0 a la assignacion que no se diga nota)" << endl;
             cout << "5. Editar tarea: (aqui se asigna si esta completada y nota)" << endl;
-            cout << "6. Salir: " << endl;
+            cout << "6. Mostrar tareas hechas: " << endl;
+            cout << "7. Salir: " << endl;
             cout << "Seleccione una opcion: ";
         }
 
@@ -321,6 +337,7 @@ class PriorityQueue
 
             Tarea copia = *it;
             string comentarios_guardados = copia.comentarios;// guardar comentarios
+            int copia_De_Valor_Nota = copia.nota_Completa;
 
             clase.erase(it); // borra en el map
             deleteElement(copia); // borra en el priorityqueue
@@ -328,35 +345,96 @@ class PriorityQueue
             // Editar campos
             cout << "Editando la tarea: " << nombreTarea << endl;
             
+            //Dificultad
             cout << "Nueva dificultad: ";
             cin >> copia.dificultad;
             cin.ignore();
 
+            //Fecha
             cout << "Nueva fecha (días restantes): ";
             cin >> copia.fecha;
             cin.ignore();
 
-            cout << "Nueva nota (A, B, C...): ";
-            cin >> copia.nota;
+            //Nota
+            cout << "La tarea cuesta la misma puntuacion? (1 = Sí, 0 = No)";
+            int misma;
+            cin >> misma;
             cin.ignore();
+            if (misma)
+            {
+                copia.nota_Completa = copia_De_Valor_Nota;
+            }
+            else 
+            {
+                cout << "Entre nueva puntuacion (pts): ";
+                cin >> copia.nota_Completa;
+                cin.ignore();
+            }
 
+
+            //Tarea completada
             cout << "¿Completada? (1 = Sí, 0 = No): ";
             cin >> copia.tareaCompletada;
             cin.ignore();
 
-            cout << "quieres anadir mas comentarios a la tarea? (1.Si / 0.No): ";
+
+            //Comentarios
+            cout << "\nQuieres: \n1) Insertar nuevos comentarios a los previos \n2) Dejar los comentarios como estan \n3) Añadir comentarios completamente nuevos \n4) No tener comentarios \n Cual desea? : ";
             int decisioncomentarios;
             cin >> decisioncomentarios;
             cin.ignore();
 
-            string comentarios_nuevos;
-            if(decisioncomentarios)
+            while (decisioncomentarios > 4 || decisioncomentarios < 1 )
             {
-                getline(cin,comentarios_nuevos); 
+                cout << "Inserte un numero del menu: ";
+                cin >> decisioncomentarios;
+                cin.ignore();
             }
+            
+            string comentarios_nuevos;
 
-            comentarios_guardados+= comentarios_nuevos;
+            switch (decisioncomentarios)
+            {
+            case 1:
+                cout << "inserta comentarios nuevos: ";
+                getline(cin,comentarios_nuevos); 
+                copia.comentarios = comentarios_guardados + comentarios_nuevos;
+                break;
+            
+            case 2:
+                copia.comentarios = comentarios_guardados;
+                break;
 
+            case 3:
+                cout << "inserta comentarios nuevos: ";
+                getline(cin,comentarios_nuevos); 
+                copia.comentarios = comentarios_nuevos;
+                break;
+
+            case 4:
+                copia.comentarios = "";
+                break;
+            }
+            
+            
+            //Actualizar notas
+
+            cout << "Quieres Agrerar la puntuacion de la tarea? (1.Si / 0.No): ";
+            int agregarnota;
+            cin >> agregarnota;
+            cin.ignore();
+
+            int valornotanuevo;
+            if(agregarnota)
+            {
+                cout << "\nQue nota sacaste?: ";
+                cin >> valornotanuevo;
+                cin.ignore();
+
+                copia.nota = valornotanuevo;
+                
+            }
+            
             // Actualizar prioridad (si depende de dificultad y fecha)
             copia.prioridad = copia.fecha * 100 + copia.dificultad;
 
@@ -365,6 +443,67 @@ class PriorityQueue
             insert(copia);
 
             cout << "Tarea actualizada correctamente.\n";
+        }
+
+        void calcularPromedioClase(const map<string, set<Tarea>>& clases, const string& nombre) 
+        {
+            auto it = clases.find(nombre);
+
+            if (it == clases.end()) 
+            {
+                cout << "La clase " << nombre << " no existe." << endl;
+                return;
+            }
+        
+            const set<Tarea>& tareas = it->second;
+            double suma = 0;
+            int total = 0;
+        
+            for (const auto& tarea : tareas) 
+            {
+                suma += tarea.nota;
+                total++;
+            }
+        
+            double promedio = total > 0 ? suma / total : 0;
+            cout << "Clase: " << nombre << ", Promedio: " << fixed << setprecision(2) << promedio << endl;
+        }
+
+        void imprimir_completadas(const map<string, set<Tarea>>& clases, const string& nombre)
+        {
+            auto it = clases.find(nombre);
+
+            if (it == clases.end()) 
+            {
+                cout << "La clase " << nombre << " no existe." << endl;
+                return;
+            }
+        
+            const set<Tarea>& tareas = it->second;
+
+
+            for (auto a: tareas)
+            {
+                if (a.tareaCompletada)
+                {cout << a << endl;}
+            }
+        }
+
+        void imprimir_completadas(const map<string, set<Tarea>>& clases)
+        {
+            for (const auto& par : clases)
+            {
+                const string& nombreClase = par.first;
+                const set<Tarea>& tareas = par.second;
+
+                for (const Tarea& tarea : tareas)
+                {
+                    if (tarea.tareaCompletada)
+                    {
+                        cout << tarea << endl;
+                    }
+                }
+            }
         }
 
 
@@ -416,6 +555,7 @@ int main()
     char find;
     int cant_Tareas;
     Tarea buscar;
+    
 
     PriorityQueue<Tarea> pq;
     map<string, set<Tarea>> clases;
@@ -424,8 +564,9 @@ int main()
         pq.mostrarMenu();
         cin >> opcion;
         cin.ignore();
+        clear();
 
-        while(opcion >= 6 || opcion < 0)
+        while(opcion >= 7 || opcion < 0)
         {
             cout << "Entre un numero del 1 a 6: ";
             cin >> opcion;
@@ -434,21 +575,22 @@ int main()
 
         string nombreTareaEditar;
         string nombreClaseEditar;
+        string nombre_average_clase;
 
         switch(opcion) 
         {
             case 1:
-                clear();
+                
                 pq.insertar(clases);
                 break;
 
             case 2:
-                clear();
+                
                 pq.printQueueOrdenado();
                 break;
 
             case 3:
-                clear();
+                
                 cout << "Ingresa el nombre de la tarea que quieres buscar: ";
                 getline(cin, buscar.task);
 
@@ -467,14 +609,18 @@ int main()
                 break;
 
             case 4:
-                clear();
-                    
-                //FALTA
+                
+                cout << "Entre el nombre de la clase: ";
+                getline(cin, nombre_average_clase);
+
+                pq.calcularPromedioClase(clases, nombre_average_clase);
+
+                
                 break;
 
             case 5:
-                clear();
-                cout << "Nombre de la tarea quiere editar?";
+                
+                cout << "Nombre de la tarea quiere editar: ";
                 getline(cin, nombreTareaEditar);
 
                 cout << "Nombre de la clase: ";
@@ -485,13 +631,32 @@ int main()
                 break;
 
             case 6:
-                clear();
+                int tareashechas;
+                cout << "Quieres ver todas las tareas hechas o las de una clase en especifico?: (0. Todas/ 1.una clase especifica) ";
+                cin >> tareashechas;
+                cin.ignore();
+
+                if(tareashechas)
+                {
+                    string nombreDeClasesHechas;
+                    cout << "Entra nombre de la clase: ";
+                    getline(cin,nombreDeClasesHechas);
+                    pq.imprimir_completadas(clases, nombreDeClasesHechas);
+                }
+
+                else
+                {
+                    pq.imprimir_completadas(clases);
+                }
+                break;
+
+            case 7:
+                
                 cout << "Gracias por usar el sistema de tareas. ¡Hasta luego!" << endl;
                 break;
         }
-
         
-    } while (opcion != 6);
+    } while (opcion != 7);
     
     return 0;
 }

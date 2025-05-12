@@ -144,6 +144,7 @@ class PriorityQueue
             cin >> cantidad;
             cin.ignore();
 
+
             for (int i = 0; i < cantidad; ++i) 
             {
 
@@ -177,6 +178,7 @@ class PriorityQueue
         
                 if(decisioncomentarios == 1)
                 {
+                    cout << "Entra los cometarios: ";
                     string comentariosnuevos;
                     getline(cin,comentariosnuevos);
                     valornuevo.comentarios = comentariosnuevos;
@@ -192,6 +194,7 @@ class PriorityQueue
 
                 clases[valornuevo.clase].insert(valornuevo);
                 
+                cout << "\nDale a enter para continuar: ";
                 cin.ignore();
             }
         }
@@ -381,7 +384,7 @@ class PriorityQueue
 
 
             //Comentarios
-            cout << "\nQuieres: \n1) Insertar nuevos comentarios a los previos \n2) Dejar los comentarios como estan \n3) Añadir comentarios completamente nuevos \n4) No tener comentarios \n Cual desea? : ";
+            cout << "\nQuieres: \n1) Añadirle comentarios a los previos \n2) Dejar los comentarios como estan \n3) Añadir comentarios completamente nuevos \n4) No tener comentarios \n Cual desea? : ";
             int decisioncomentarios;
             cin >> decisioncomentarios;
             cin.ignore();
